@@ -132,26 +132,27 @@ function chaseCamera(dt) {
   const k = 1 - Math.pow(0.0001, dt);
   camPos = {
     x: camPos.x + (target.x - camPos.x) * k,
-    y: Math.max(camPos.y + (target.y - camPos.y) * k, terrainHeight(target.x, target.z) + 3),
+    y: Math.min(Math.max(camPos.y + (target.y - camPos.y) * k, terrainHeight(target.x, target.z) + 3), flight.position.y + 14),
     z: camPos.z + (target.z - camPos.z) * k,
   };
   const look = v.add(flight.position, v.scale(basis.forward, 30));
   const forward = v.norm(v.sub(look, camPos));
-  const right = v.norm(v.cross(forward, { x: 0, y: 1, z: 0 }));
-  const up = v.cross(right, forward);
+  const right = v.norm(v.cross({ x: 0, y: 1, z: 0 }, forward));
+  const up = v.cross(forward, right);
   // Blend a little of the plane's roll into the camera so banks feel alive.
   const rolledUp = v.norm(v.add(v.scale(up, Math.cos(flight.roll * 0.35)), v.scale(right, Math.sin(flight.roll * 0.35))));
-  const rolledRight = v.cross(forward, rolledUp);
+  const rolledRight = v.cross(rolledUp, forward);
   projector.setCamera(camPos, forward, v.norm(rolledRight), rolledUp);
 }
 
 function orbitCamera(t) {
-  const a = t * 0.05;
-  camPos = { x: Math.cos(a) * 1500, y: 330, z: Math.sin(a) * 1500 };
-  const look = { x: -600, y: 60, z: 200 };
+  const a = t * 0.05 + 2.2;
+  const r = WORLD.runway;
+  camPos = { x: r.x + Math.cos(a) * 540, y: 130, z: r.z + Math.sin(a) * 540 };
+  const look = { x: r.x, y: 12, z: r.z };
   const forward = v.norm(v.sub(look, camPos));
-  const right = v.norm(v.cross(forward, { x: 0, y: 1, z: 0 }));
-  const up = v.cross(right, forward);
+  const right = v.norm(v.cross({ x: 0, y: 1, z: 0 }, forward));
+  const up = v.cross(forward, right);
   projector.setCamera(camPos, forward, right, up);
 }
 
@@ -166,17 +167,21 @@ function applyShot(name) {
   };
   if (name === 'takeoff') {
     const r = WORLD.runway;
-    set({ x: r.x - Math.sin(r.heading) * 120, y: 8.6 + 6, z: r.z - Math.cos(r.heading) * 120 }, r.heading, 0.13, 0, 34, 1);
+    set({ x: r.x - Math.sin(r.heading) * 40, y: 8.6 + 1.6, z: r.z - Math.cos(r.heading) * 40 }, r.heading, 0.16, 0, 28, 1);
     course.nextIndex = 0;
   } else if (name === 'ring') {
-    set({ x: 60, y: 285, z: 1080 }, 0.5, 0.02, -0.18, 48, 0.8);
+    const ring = course.rings[1];
+    const fx = Math.sin(ring.facing), fz = Math.cos(ring.facing);
+    set({ x: ring.x - fx * 300, y: ring.y + 4, z: ring.z - fz * 300 }, ring.facing, 0.0, -0.1, 48, 0.8);
     course.nextIndex = 1; course.rings[0].passed = true; score = 300;
   } else if (name === 'bank') {
-    set({ x: 900, y: 350, z: -150 }, 2.5, 0.05, -0.62, 55, 0.85);
+    set({ x: -350, y: 330, z: -1380 }, 2.85, 0.03, -0.55, 55, 0.85);
     course.nextIndex = 3; course.rings.slice(0, 3).forEach((r) => (r.passed = true)); score = 950;
   } else if (name === 'approach') {
     const r = WORLD.runway;
-    set({ x: r.x + Math.sin(r.heading) * 950, y: 120, z: r.z + Math.cos(r.heading) * 950 }, r.heading + Math.PI, -0.06, 0.04, 33, 0.35);
+    const back = r.length / 2 + 30;
+    // Land on the reciprocal heading, approaching over the low south coast.
+    set({ x: r.x + Math.sin(r.heading) * back, y: 24, z: r.z + Math.cos(r.heading) * back }, r.heading + Math.PI, -0.08, 0.03, 31, 0.3);
     course.nextIndex = 8; course.rings.forEach((r) => (r.passed = true)); score = 2650;
   }
   const basis = flight.basis;
@@ -251,7 +256,7 @@ function frame(now) {
 }
 
 function drawTitle() {
-  ctx.fillStyle = 'rgba(6,12,24,0.35)';
+  ctx.fillStyle = 'rgba(6,12,24,0.22)';
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe9bd';

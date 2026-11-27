@@ -47,7 +47,7 @@ export function terrainHeight(x, z) {
 }
 
 function terrainColour(h, slope) {
-  if (h < 3) return [214, 186, 130];            // sand
+  if (h < 1.6) return [214, 186, 130];          // sand
   if (h < 60) return slope > 0.55 ? [128, 116, 92] : [86, 138, 74];   // grass / scrub rock
   if (h < 150) return slope > 0.5 ? [120, 108, 96] : [66, 116, 70];   // forest slopes
   if (h < 250) return [112, 104, 98];           // rock
@@ -82,12 +82,22 @@ export class Island {
   }
 
   draw(queue, projector, cameraPos) {
-    // Sea: one vast quad at y=0, drawn as four big triangles around the island.
-    const S = 15000, y = WORLD.seaLevel;
-    const seaPts = [
-      { x: -S, y, z: -S }, { x: S, y, z: -S }, { x: S, y, z: S }, { x: -S, y, z: S },
-    ];
-    queue.add(projector, seaPts, shade([64, 116, 158], 0.9, FOG, 0.25));
+    // Sea: a grid of large tiles around the camera (a single vast quad would be
+    // dropped by the face clip rule whenever a corner swings behind the camera).
+    const y = WORLD.seaLevel, T = 1500;
+    const cx = Math.round(cameraPos.x / T) * T, cz = Math.round(cameraPos.z / T) * T;
+    for (let ix = -3; ix <= 3; ix++) {
+      for (let iz = -3; iz <= 3; iz++) {
+        const x0 = cx + ix * T, z0 = cz + iz * T;
+        // Skip the tile the camera sits in and any tile whose centre is close
+        // astern: their corners swing past the near plane and smear the sky.
+        const dcx = x0 + T / 2 - cameraPos.x, dcz = z0 + T / 2 - cameraPos.z;
+        if (Math.hypot(dcx, dcz) < T * 0.75) continue;
+        queue.add(projector, [
+          { x: x0, y, z: z0 }, { x: x0 + T, y, z: z0 }, { x: x0 + T, y, z: z0 + T }, { x: x0, y, z: z0 + T },
+        ], shade([64, 116, 158], 0.9, FOG, 0.25));
+      }
+    }
     for (const q of this.quads) {
       const cx = (q.pts[0].x + q.pts[2].x) / 2 - cameraPos.x;
       const cz = (q.pts[0].z + q.pts[2].z) / 2 - cameraPos.z;

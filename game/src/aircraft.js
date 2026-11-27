@@ -28,7 +28,7 @@ export function basisFromAngles(heading, pitch, roll) {
   const right0 = { x: ch, y: 0, z: -sh };
   const up0 = v.cross(forward, right0);
   const right = v.norm(v.add(v.scale(right0, cr), v.scale(up0, sr)));
-  const up = v.cross(right, forward);
+  const up = v.cross(forward, right);
   return { forward, right, up: v.norm(up) };
 }
 

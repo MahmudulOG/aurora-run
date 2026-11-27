@@ -92,19 +92,19 @@ export function drawHUD(ctx, W, H, flight, course, state) {
   ctx.fill();
 
   // --- course status, top right ---------------------------------------------
-  panel(ctx, W - 226, 16, 208, 118);
+  panel(ctx, W - 248, 16, 230, 118);
   ctx.textAlign = 'left';
   ctx.fillStyle = DIM;
   ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText('COURSE', W - 210, 42);
-  ctx.fillText('TIME', W - 210, 84);
-  ctx.fillText('SCORE', W - 210, 126);
+  ctx.fillText('COURSE', W - 232, 42);
+  ctx.fillText('TIME', W - 232, 84);
+  ctx.fillText('SCORE', W - 232, 126);
   ctx.fillStyle = INK;
   ctx.font = '700 24px ui-monospace, monospace';
-  ctx.fillText(course.done ? 'LAND ✓' : `RING ${Math.min(course.nextIndex + 1, 8)}/8`, W - 128, 44);
-  ctx.fillText(state.timeText, W - 128, 86);
+  ctx.fillText(course.done ? 'LAND ✓' : `RING ${Math.min(course.nextIndex + 1, 8)}/8`, W - 152, 44);
+  ctx.fillText(state.timeText, W - 152, 86);
   ctx.fillStyle = GOLD;
-  ctx.fillText(String(state.score), W - 128, 128);
+  ctx.fillText(String(state.score), W - 152, 128);
 
   // --- next-ring marker -------------------------------------------------------
   if (state.ringScreen && !course.done) {

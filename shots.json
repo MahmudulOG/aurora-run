@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-takeoff.jpg", "query": "?shot=takeoff" },
+  { "name": "2-ring.jpg", "query": "?shot=ring" },
+  { "name": "3-bank.jpg", "query": "?shot=bank" },
+  { "name": "4-approach.jpg", "query": "?shot=approach" }
 ]
